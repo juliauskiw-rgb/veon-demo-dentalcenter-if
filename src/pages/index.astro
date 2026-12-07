@@ -1,0 +1,235 @@
+---
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import FutureLink from "../components/FutureLink.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import BottomBar from "../components/BottomBar.astro";
+import { branches, channels, directions, doctors, equipment, mapUrl, FUTURE, NAME } from "../data/clinic";
+
+const title = "Центр практичної стоматології: Івано-Франківськ, Міжгір'я";
+const description = "Лікування, імплантація, ортодонтія, дитяча стоматологія і лікування під наркозом. Дві філії: Івано-Франківськ і смт Міжгір'я. Запис телефоном і в месенджерах.";
+const byId = Object.fromEntries(doctors.map((d) => [d.id, d]));
+const portrait = (img: string) => ({ src: `img/${img}-295.webp`, srcset: `img/${img}-200.webp 200w, img/${img}-295.webp 295w` });
+const oksana = byId["hnida-oksana"]!;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": branches.map((b) => ({
+    "@type": "Dentist",
+    "@id": `#branch-${b.id}`,
+    name: `${NAME} — ${b.city}`,
+    telephone: [b.main, ...b.more].map((p) => p.tel),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: b.street,
+      addressLocality: b.locality,
+      addressCountry: "UA",
+    },
+    geo: { "@type": "GeoCoordinates", latitude: b.geo.lat, longitude: b.geo.lng },
+    openingHoursSpecification: b.spec.map((s) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: s.days, opens: s.opens, closes: s.closes })),
+    sameAs: [channels.instagram, channels.facebook],
+    ...(b.id === "frankivsk" ? {
+      employee: doctors.map((d) => ({ "@type": "Physician", name: d.name, description: d.role })),
+    } : {}),
+  })),
+};
+---
+<Base lang="uk" title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="preload" href="fonts/geologica-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin data-rec="R-006" />
+    <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} data-rec="SEO-R004" />
+  </Fragment>
+  <Header slot="header" />
+
+  <Section id="hero" class="hero" rec="R-002,R-011,R-017,SEO-R002" label="Перший екран">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <h1 class="hero__title" data-rec="SEO-R002">
+          <span class="hero__line">Стоматологія</span><br />
+          <span class="hero__line">для всієї родини</span><br />
+          <span class="hero__line hero__line--nowrap">в Івано-Франківську</span><br />
+          <span class="hero__line">та Міжгір'ї</span>
+        </h1>
+        <p class="hero__lead">Лікування і протезування, імплантація, ортодонтія, дитяча стоматологія та лікування під наркозом. Шість лікарів, дві філії.</p>
+        <div class="hero__actions">
+          <a class="btn btn--dark" href="#zapys" data-rec="R-011">Записатися</a>
+          <a class="hero__call" href={`tel:${branches[0]!.main.tel}`}>Подзвонити <span class="hero__call-num">068 352-00-04</span></a>
+        </div>
+      </div>
+      <figure class="hero__photo" data-rec="R-002,R-007">
+        <div class="hero__frame">
+          <img
+            src="img/team-886.webp"
+            srcset="img/team-480.webp 480w, img/team-720.webp 720w, img/team-886.webp 886w"
+            sizes="(min-width: 1024px) 886px, 100vw"
+            width="886" height="451"
+            alt="Команда Центру практичної стоматології в жовтих поло: лікарі, адміністратори й асистенти"
+            fetchpriority="high" decoding="async" />
+        </div>
+        <figcaption class="hero__caption">Шість лікарів, два адміністратори і чотири асистенти. Уся команда працює в кольорі логотипа.</figcaption>
+      </figure>
+      <ul class="hero__passes" aria-label="Філії" data-rec="R-017">
+        {branches.map((b) => (
+          <li class="pass">
+            <address class="pass__body">
+              <strong class="pass__city">{b.city}</strong>
+              <span class="pass__addr">{b.street}</span>
+              <span class="pass__hours">{b.hours.slice(0, 2).map((h) => `${h.days} ${h.time}`).join(", ")}</span>
+              <a class="pass__tel" href={`tel:${b.main.tel}`}>{b.main.label}</a>
+            </address>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Section>
+
+  <Section id="napriamky" class="dirs" rec="R-013" label="Напрямки лікування">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="h2">Вісім напрямків і хто їх лікує</h2>
+        <p class="section-head__lead">Оберіть напрямок, щоб побачити послуги і лікаря, який ними займається.</p>
+      </div>
+      <div class="dirs__grid" data-dirs>
+        {directions.map((d, i) => {
+          const doc = d.doctor ? byId[d.doctor] : undefined;
+          return (
+            <>
+              <h3 class="dirs__heading">
+                <button class="dirs__tab" type="button" id={`dir-tab-${d.id}`} aria-expanded={i === 0 ? "true" : "false"} aria-controls={`dir-${d.id}`} data-dir-tab>
+                  <span class="dirs__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <span class="dirs__name">{d.title}</span>
+                  <svg class="dirs__chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                </button>
+              </h3>
+              <div class="dirs__panel" id={`dir-${d.id}`} role="region" aria-labelledby={`dir-tab-${d.id}`} data-dir-panel data-open={i === 0 ? "true" : "false"}>
+                <div class="dirs__panel-inner">
+                  <p class="dirs__panel-title" aria-hidden="true">{d.title}</p>
+                  <ul class="dirs__services">
+                    {d.services.map((s) => <li>{s}</li>)}
+                  </ul>
+                  {doc ? (
+                    <div class="dirs__doctor">
+                      <img src={portrait(doc.img).src} srcset={portrait(doc.img).srcset} sizes="120px" width="295" height="369" alt={`${doc.name}, ${doc.role.toLowerCase()}`} loading="lazy" decoding="async" />
+                      <div>
+                        <p class="dirs__doctor-label">Лікує</p>
+                        <p class="dirs__doctor-name">{doc.name}</p>
+                        <p class="dirs__doctor-role">{doc.role}</p>
+                      </div>
+                    </div>
+                  ) : d.id === "narkoz" ? (
+                    <p class="dirs__aside">Як готуємо дитину до лікування: <a href="#dity">читайте в розділі для дітей</a>.</p>
+                  ) : (
+                    <p class="dirs__aside">Записатися можна в будь-яку з двох філій.</p>
+                  )}
+                  <FutureLink note={FUTURE} class="dirs__more">Сторінка напрямку</FutureLink>
+                </div>
+              </div>
+            </>
+          );
+        })}
+      </div>
+      <div class="section-cta">
+        <a class="btn btn--accent" href="#zapys">Записатися на консультацію</a>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="dity" class="kids" rec="R-016" label="Дітям">
+    <div class="container kids__grid">
+      <div class="kids__text">
+        <h2 class="h2 kids__title">Діти лікуються в&nbsp;Оксани Сергіївни</h2>
+        <p class="kids__lead">Гніда Оксана Сергіївна — дитячий стоматолог, очолює івано-франківське відділення Української академії дитячої стоматології.</p>
+        <ul class="kids__facts">
+          <li><strong>Підготовка до прийому.</strong> Психоемоційна підготовка дитини до лікування.</li>
+          <li><strong>Молочні зуби.</strong> Лікування, пломбування і коронки на молочні зуби.</li>
+          <li><strong>Прикус.</strong> Вирівнювання прикусу і пластика вуздечки.</li>
+          <li><strong>Під наркозом.</strong> Для дітей до 18 років, з медичним супроводом.</li>
+        </ul>
+        <a class="btn btn--dark" href="#zapys">Записати дитину</a>
+      </div>
+      <figure class="kids__photo">
+        <img src="img/full-hnida-oksana-295.webp" width="295" height="590" alt={`${oksana.name}, дитячий стоматолог`} loading="lazy" decoding="async" />
+        <figcaption>{oksana.name}</figcaption>
+      </figure>
+    </div>
+  </Section>
+
+  <Section id="likari" class="docs" rec="R-016" label="Лікарі">
+    <div class="container">
+      <div class="section-head section-head--row">
+        <h2 class="h2">Шість лікарів, у&nbsp;кожного свій фах</h2>
+        <p class="section-head__lead">Разом із лікарями працюють два адміністратори і чотири асистенти.</p>
+      </div>
+      <div class="docs__rule" data-reveal="line" aria-hidden="true"></div>
+      <ul class="docs__grid">
+        {doctors.map((d) => (
+          <li class="doc">
+            <img class="doc__img" src={portrait(d.img).src} srcset={portrait(d.img).srcset} sizes="(min-width: 1024px) 200px, (min-width: 600px) 30vw, 45vw" width="295" height="369" alt={`${d.name}, ${d.role.toLowerCase()}`} loading="lazy" decoding="async" />
+            <h3 class="doc__name">{d.name}</h3>
+            <p class="doc__role">{d.role}</p>
+            {d.note && <p class="doc__note">{d.note}</p>}
+          </li>
+        ))}
+      </ul>
+      <div class="section-cta section-cta--left">
+        <FutureLink note={FUTURE} class="link-future">Усі лікарі і сертифікати</FutureLink>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="tekhnolohii" class="tech" rec="R-016" label="Обладнання">
+    <div class="container tech__grid">
+      <figure class="tech__photo">
+        <img src="img/tech-728.webp" srcset="img/tech-480.webp 480w, img/tech-728.webp 728w" sizes="(min-width: 1024px) 728px, 100vw" width="728" height="452" alt="Лікар клініки працює з дентальним мікроскопом, поруч асистентка" loading="lazy" decoding="async" />
+      </figure>
+      <div class="tech__text">
+        <h2 class="h2">На чому ми лікуємо</h2>
+        <ul class="tech__list">
+          {equipment.map((e) => (
+            <li><span class="tech__name">{e.name}</span><span class="tech__what">{e.what}</span></li>
+          ))}
+        </ul>
+        <p class="tech__note">Діагностика на місці: панорамний цифровий рентген, КТ щелеп і СНЩС. Стерилізація інструментів — окремий процес клініки.</p>
+        <FutureLink note={FUTURE} class="link-future link-future--dark">Детальніше про обладнання і стерилізацію</FutureLink>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="zapys" class="book" rec="R-010,R-017,R-020" label="Запис і філії">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="h2">Запишіться у свою філію</h2>
+        <p class="section-head__lead">Подзвоніть або напишіть адміністратору: він запише на зручний час і відповість, скільки коштуватиме лікування.</p>
+      </div>
+      <div class="book__grid">
+        {branches.map((b) => (
+          <article class="branch" aria-labelledby={`branch-${b.id}`}>
+            <h3 class="branch__city" id={`branch-${b.id}`}>{b.city}</h3>
+            <p class="branch__addr">{b.address}</p>
+            <dl class="branch__hours">
+              {b.hours.map((h) => (<><dt>{h.days}</dt><dd>{h.time}</dd></>))}
+            </dl>
+            <a class="branch__main" href={`tel:${b.main.tel}`}><span class="visually-hidden">Подзвонити у філію {b.city}: </span>{b.main.label}</a>
+            <ul class="branch__more" aria-label={`Інші номери, ${b.city}`}>
+              {b.more.map((p, i) => <li><a href={`tel:${p.tel}`}>{p.label}</a>{i < b.more.length - 1 && <span class="visually-hidden">;</span>}</li>)}
+            </ul>
+            <a class="branch__map" href={mapUrl(b)} target="_blank" rel="noopener">Прокласти маршрут<span class="visually-hidden"> (відкриється карта)</span></a>
+          </article>
+        ))}
+      </div>
+      <div class="book__msg">
+        <p class="book__msg-title">Або напишіть у месенджер</p>
+        <ul class="book__channels">
+          <li><a class="channel" href={channels.viber}>Viber</a></li>
+          <li><a class="channel" href={channels.telegram}>Telegram</a></li>
+          <li><a class="channel" href={channels.messenger}>Messenger</a></li>
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Footer slot="footer" />
+  <BottomBar slot="footer" />
+</Base>

@@ -1,0 +1,38 @@
+---
+import FutureLink from "./FutureLink.astro";
+import { branches, channels, FUTURE, NAME } from "../data/clinic";
+---
+<footer class="site-footer" data-rec="R-017,R-020">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <a href="#top" class="site-footer__logo" aria-label="Центр практичної стоматології, на початок сторінки">
+        <img src="img/footer-logo.svg" alt="Центр практичної стоматології" width="188" height="50" loading="lazy" />
+      </a>
+    </div>
+    {branches.map((b) => (
+      <div class="site-footer__branch">
+        <p class="site-footer__city">{b.city}</p>
+        <p>{b.street}</p>
+        <a class="site-footer__tel" href={`tel:${b.main.tel}`}>{b.main.label}</a>
+      </div>
+    ))}
+    <div class="site-footer__links">
+      <ul class="site-footer__list" aria-label="Месенджери і соцмережі" data-rec="S-R006">
+        <li><a href={channels.viber}>Viber</a></li>
+        <li><a href={channels.telegram}>Telegram</a></li>
+        <li><a href={channels.messenger}>Messenger</a></li>
+        <li><a href={channels.instagram}>Instagram</a></li>
+        <li><a href={channels.facebook}>Facebook</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container site-footer__base">
+    <p>© 2026 {NAME}</p>
+    <ul class="site-footer__service">
+      <li><FutureLink note={FUTURE} class="site-footer__future">Ціни</FutureLink></li>
+      <li><FutureLink note={FUTURE} class="site-footer__future">Політика конфіденційності</FutureLink></li>
+      <li><FutureLink note={FUTURE} class="site-footer__future">English</FutureLink></li>
+      <li><FutureLink note={FUTURE} class="site-footer__future">Русский</FutureLink></li>
+    </ul>
+  </div>
+</footer>

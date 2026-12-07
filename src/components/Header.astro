@@ -1,0 +1,38 @@
+---
+import FutureLink from "./FutureLink.astro";
+import { branches, FUTURE } from "../data/clinic";
+const nav = [
+  { href: "#napriamky", label: "Послуги" },
+  { href: "#dity", label: "Дітям" },
+  { href: "#likari", label: "Лікарі" },
+  { href: "#zapys", label: "Філії" },
+];
+---
+<header class="site-header" data-rec="R-013,R-017,R-021">
+  <div class="container site-header__row">
+    <a class="site-header__logo" href="#top" aria-label="Центр практичної стоматології, на початок сторінки">
+      <img src="img/logo.svg" alt="Центр практичної стоматології" width="188" height="50" />
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Основне меню">
+      <ul class="site-nav__list">
+        {nav.map((n) => <li><a class="site-nav__link" href={n.href} data-nav>{n.label}</a></li>)}
+        <li><FutureLink note={FUTURE} class="site-nav__link site-nav__future">Ціни</FutureLink></li>
+      </ul>
+      <ul class="site-nav__lang" aria-label="Мова сайту">
+        <li><span class="site-nav__lang-current" aria-current="true">UA</span></li>
+        <li><FutureLink note={FUTURE} class="site-nav__lang-item">EN</FutureLink></li>
+        <li><FutureLink note={FUTURE} class="site-nav__lang-item">RU</FutureLink></li>
+      </ul>
+    </nav>
+    <ul class="site-header__phones" aria-label="Телефони філій" data-rec="R-017">
+      {branches.map((b) => (
+        <li><a class="site-header__phone" href={`tel:${b.main.tel}`}><span class="site-header__city">{b.cityShort}</span> {b.main.label}</a></li>
+      ))}
+    </ul>
+    <a class="btn btn--accent site-header__cta" href="#zapys">Записатися</a>
+    <button class="site-header__burger" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+      <span class="site-header__burger-lines" aria-hidden="true"></span>
+      <span class="visually-hidden" data-menu-label>Відкрити меню</span>
+    </button>
+  </div>
+</header>
